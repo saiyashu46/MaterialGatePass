@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Security | Manager Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css}">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <span class="navbar-text mx-auto text-white fs-4">Security Management</span>
+        <a th:href="@{/manager/dashboard}" class="btn btn-light">Back to Dashboard</a>
+    </div>
+</nav>
+
+<!-- Add Security Button -->
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h3 class="text-primary">Security Personnel</h3>
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addSecurityModal">+ Add Security Person</button>
+    </div>
+	<h3 style="color:red; background:white;" th:if="${error != null}" th:text="${error}"></h3>
+    <!-- Security Table -->
+    <div class="table-responsive mt-3">
+        <table class="table table-striped table-hover shadow">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Security Type</th>
+                    <th>Username</th>
+                    <th>Password</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="security, iterStat : ${securityList}">
+                    <td th:text="${iterStat.count}"></td>
+                    <td th:text="${security.name}"></td>
+                    <td th:text="${security.securityType}"></td>
+                    <td th:text="${security.username}"></td>
+                    <td>
+                        <span class="text-muted">••••••••</span>
+                    </td>
+                    <td>
+                         <button class="btn btn-warning btn-sm edit-btn" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#editSecurityModal" 
+                                th:data-id="${security.id}"
+                                th:data-name="${security.name}"
+                                th:data-securitytype="${security.securityType}"
+                                th:data-username="${security.username}"
+                                th:data-password="${security.password}">
+                            Edit
+                        </button>
+                        <button class="btn btn-danger btn-sm reject-btn" th:data-id="${security.id}">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+<!-- Modal for Adding Security Person -->
+<div class="modal fade" id="addSecurityModal" tabindex="-1" aria-labelledby="addSecurityModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="addSecurityModalLabel">Add Security Person</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/manager/security/add}" method="post" th:object="${security}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" th:field="*{name}" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Security Type</label>
+                        <select required th:field="*{securityType}" class="form-control">
+                        	<option th:each="type : ${securityTypes}" th:value="${type}" th:selected="${type}" th:text="${type}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" th:field="*{username}" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" th:field="*{password}" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Add Security</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Modal for Editing Security Person -->
+<div class="modal fade" id="editSecurityModal" tabindex="-1" aria-labelledby="editSecurityModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title" id="editSecurityModalLabel">Edit Security Person</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form th:action="@{/manager/security/update}" method="post">
+                <div class="modal-body">
+                    <!-- Hidden field for ID -->
+                    <input type="hidden" id="editId" name="id">
+
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" id="editName" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Security Type</label>
+                        <select id="editSecurityType" name="securityType" class="form-control" required>
+                            <option th:each="type : ${securityTypes}" th:value="${type}" th:text="${type}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" id="editUsername" name="username" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="editPassword" name="password" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-warning">Update Security</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const editButtons = document.querySelectorAll('.edit-btn');
+
+        editButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const id = button.getAttribute('data-id');
+                const name = button.getAttribute('data-name');
+                const securityType = button.getAttribute('data-securitytype');
+                const username = button.getAttribute('data-username');
+                const password = button.getAttribute('data-password');
+
+                document.getElementById('editId').value = id;
+                document.getElementById('editName').value = name;
+                document.getElementById('editSecurityType').value = securityType;
+                document.getElementById('editUsername').value = username;
+                document.getElementById('editPassword').value = password;
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

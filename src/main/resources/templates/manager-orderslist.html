@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Orders | Manager Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> <!-- SweetAlert for notifications -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid" style="display:flex; justify-content:space-between">
+    	
+        <span class="navbar-text mx-auto text-white fs-4">Orders</span>
+        <a th:href="@{/manager/dashboard}" class="btn btn-light">Back to Dashboard</a>
+    </div>
+</nav>
+
+<!-- Orders Table -->
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <h3 class="text-primary">Order Details</h3>
+        <a class="btn btn-primary">Track Orders</a>
+    </div>
+    <br>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover shadow">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Order ID</th>
+                    <th>Ordered Products</th>
+                    <th>Amount (₹)</th>
+                    <th>Ordered Date</th>
+                    <th>Payment Type</th>
+                    <th>Status</th>
+                    <th>Delivery Out Time</th>
+                    <th>Delivered Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="order, iterStat : ${orders}" th:id="'order-' + ${order.orderId}">
+                    <td th:text="${iterStat.count}"></td>
+                    <td th:text="${order.orderId}"></td>
+                    <td th:text="${order.orderedProducts}"></td>
+                    <td th:text="${order.amount}"></td>
+                    <td th:text="${order.orderedDate}"></td>
+                    <td th:text="${order.paymentType}"></td>
+                    <td>
+                        <span th:text="${order.status}" 
+                              th:classappend="${order.status == 'Pending' ? 'badge bg-warning' :
+                                              order.status == 'Accepted' ? 'badge bg-success' :
+                                              order.status == 'Rejected' ? 'badge bg-danger' : 
+                                              'badge bg-secondary'}"
+                              th:id="'status-' + ${order.orderId}">
+                        </span>
+                    </td>
+                    <td th:text="${order.deliveryOutTime}"></td>
+                    <td th:text="${order.deliveredTime}"></td>
+                    <td>
+                        <button class="btn btn-success btn-sm accept-btn" th:data-id="${order.orderId}">Accept</button>
+                        <button class="btn btn-danger btn-sm reject-btn" th:data-id="${order.orderId}">Reject</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        $(".accept-btn").click(function() {
+            let orderId = $(this).data("id");
+            $("#status-" + orderId).text("Accepted").removeClass("bg-warning").addClass("bg-success");
+            Swal.fire("Accepted!", "Order " + orderId + " has been accepted.", "success");
+        });
+
+        $(".reject-btn").click(function() {
+            let orderId = $(this).data("id");
+            $("#status-" + orderId).text("Rejected").removeClass("bg-warning").addClass("bg-danger");
+            Swal.fire("Rejected!", "Order " + orderId + " has been rejected.", "error");
+        });
+    });
+</script>
+
+</body>
+</html>

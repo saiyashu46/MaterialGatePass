@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Registration</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .registration-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+        }
+        
+        .login-link a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        .admin-badge {
+            background-color: #e74c3c;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <h1>Admin Registration <span class="admin-badge">ADMIN</span></h1>
+        
+        <form  id="registrationForm" >
+            
+            
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" name="fullName" required>
+                <div class="error" id="nameError">Please enter your full name</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="phoneNumber">Phone Number</label>
+                <input type="tel" id="phoneNumber" name="phoneNumber" pattern="[0-9]{10}" maxlength="10" required>
+                <div class="error" id="phoneError">Please enter a valid phone number</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+                <div class="error" id="usernameError">Username must be at least 5 characters</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+                <div class="error" id="passwordError">Password must be at least 8 characters</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required>
+                <div class="error" id="confirmPasswordError">Passwords do not match</div>
+            </div>
+            
+            <button type="submit">Register Admin Account</button>
+        </form>
+        
+        <div class="login-link">
+            Already have an account? <a href="/admin/login">Login here</a>
+        </div>
+    </div>
+
+	<script>
+	    document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+	        e.preventDefault();
+	        
+	        // Reset error messages
+	        document.querySelectorAll('.error').forEach(el => el.style.display = 'none');
+	        
+	        // Get form values
+	        const fullName = document.getElementById('fullName').value;
+	        const phoneNumber = document.getElementById('phoneNumber').value;
+	        const username = document.getElementById('username').value;
+	        const password = document.getElementById('password').value;
+	        const confirmPassword = document.getElementById('confirmPassword').value;
+	        
+	        let isValid = true; // Initialize validation flag
+	        
+	        // Validate full name
+	        if (fullName.trim() === '') {
+	            document.getElementById('nameError').style.display = 'block';
+	            isValid = false;
+	        }
+	        
+	        // Validate phone number (basic international format)
+	        if (!/^\+?[0-9\s\-\(\)]{10,}$/.test(phoneNumber)) {
+	            document.getElementById('phoneError').style.display = 'block';
+	            isValid = false;
+	        }
+	        
+	        // Validate username
+	        if (username.length < 5) {
+	            document.getElementById('usernameError').style.display = 'block';
+	            isValid = false;
+	        }
+	        
+	        // Validate password length
+	        if (password.length < 8) {
+	            document.getElementById('passwordError').style.display = 'block';
+	            isValid = false;
+	        }
+	        
+	        // Validate password match
+	        if (password !== confirmPassword) {
+	            document.getElementById('confirmPasswordError').style.display = 'block';
+	            isValid = false;
+	        }
+	        
+	        // If all validations pass, submit the form
+	        if (isValid) {
+	            try {
+					
+					// Construct URL with query parameters
+					const params = new URLSearchParams();
+					params.append('fullName', fullName);
+					params.append('phoneNumber', phoneNumber);
+					params.append('username', username);
+					params.append('password', password);
+
+					const url = `/admin/new-user?${params.toString()}`;
+					
+	                // Using Fetch API to submit the form data
+	                const response = await fetch(url, {
+	                    method: 'POST',
+	                    headers: {
+	                        'Content-Type': 'application/json',
+	                    }
+	                });
+	                
+	                if (response.ok) {
+	                    // Redirect to login page on success
+	                    window.location.href = '/admin/login';
+	                } else {
+	                    // Handle server-side errors
+	                    const errorData = await response.json();
+	                    throw new Error(errorData.message || 'Username already exists. Registration failed');
+	                }
+	            } catch (error) {
+	                // Show error message to user
+	                const errorElement = document.createElement('div');
+	                errorElement.className = 'error';
+	                errorElement.textContent = error.message;
+	                errorElement.style.display = 'block';
+	                
+	                // Add error message to form
+	                const form = document.getElementById('registrationForm');
+	                form.insertBefore(errorElement, form.lastElementChild);
+	                
+	                console.error('Registration error:', error);
+	            }
+	        }
+	    });
+	</script>
+</body>
+</html>

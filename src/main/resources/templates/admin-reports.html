@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Gate Pass Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .report-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .report-title {
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .table-responsive {
+            margin-top: 20px;
+        }
+        .filter-card {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+        .chart-container {
+            height: 400px;
+            margin-bottom: 30px;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .status-approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .status-completed {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        .loading-spinner {
+            display: none;
+            width: 2rem;
+            height: 2rem;
+        }
+        .summary-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .summary-card:hover {
+            transform: scale(1.03);
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold text-dark fs-4" href="/admin/dashboard">
+                <i class="fas fa-boxes me-2"></i>Back to Dashboard
+            </a>
+            <div class="d-flex">
+                <a href="/admin/logout" class="btn btn-outline-dark btn-logout">
+                    <i class="fas fa-sign-out-alt me-1"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h2 class="mb-4">Reports Dashboard</h2>
+        
+        <!-- Date Range Filter -->
+        <div class="filter-card">
+            <div class="row">
+                <div hidden class="col-md-3">
+                    <label for="startDate" class="form-label">From Date</label>
+                    <input type="date" class="form-control" id="startDate" th:value="${#temporals.format(startDate, 'yyyy-MM-dd')}">
+                </div>
+                <div hidden class="col-md-3">
+                    <label for="endDate" class="form-label">To Date</label>
+                    <input type="date" class="form-control" id="endDate" th:value="${#temporals.format(endDate, 'yyyy-MM-dd')}">
+                </div>
+                <div hidden class="col-md-3">
+                    <label for="reportType" class="form-label">Report Type</label>
+                    <select hidden class="form-select" id="reportType">
+                        <option value="all">All Gate Passes</option>
+                        <option value="APPROVED">Approved Only</option>
+                        <option value="PENDING">Pending Only</option>
+                        <option value="REJECTED">Rejected Only</option>
+                    </select>
+                </div>
+                <div class=" d-flex align-items-end">
+                    <button hidden id="generateReport" class="btn btn-primary me-2">
+                        <i class="bi bi-file-earmark-text"></i> Generate Report
+                    </button>
+					<span style="margin-right: 20px;align-items: center;color: #721c24;"><h3>Generate Reports of GatePasses and Stocks Materials from here -></h3></span> 
+                    <button id="exportExcel" class="btn btn-success">
+                        <i class="bi bi-file-excel"></i> Export Excel
+                    </button>
+					
+                    <div id="loadingSpinner" class="loading-spinner spinner-border text-primary ms-2" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gate Pass Reports Section -->
+        <div class="report-section">
+            <h4 class="report-title">Gate Pass Reports</h4>
+            
+            <!-- Summary Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card text-white bg-primary mb-3 summary-card" id="totalCard">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Gate Passes</h5>
+                            <p class="card-text display-6" id="totalCount" th:text="${reportSummary.totalPasses}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-success mb-3 summary-card" id="approvedCard">
+                        <div class="card-body">
+                            <h5 class="card-title">Approved</h5>
+                            <p class="card-text display-6" id="approvedCount" th:text="${reportSummary.approvedPasses}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-warning mb-3 summary-card" id="pendingCard">
+                        <div class="card-body">
+                            <h5 class="card-title">Pending</h5>
+                            <p class="card-text display-6" id="pendingCount" th:text="${reportSummary.pendingPasses}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-danger mb-3 summary-card" id="rejectedCard">
+                        <div class="card-body">
+                            <h5 class="card-title">Rejected</h5>
+                            <p class="card-text display-6" id="rejectedCount" th:text="${reportSummary.rejectedPasses}">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chart -->
+            <div class="chart-container">
+                <canvas id="gatePassChart"></canvas>
+            </div>
+            
+            <!-- Detailed Report Table -->
+            <div class="table-responsive">
+                <table class="table table-striped table-hover" id="gatePassTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Gate Pass ID</th>
+                            <th>Name</th>
+                            <th>Person Type</th>
+                            <th>Visit Date</th>
+                            <th>Purpose</th>
+                            <th>Order Details</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gatePassTableBody">
+                        <tr th:each="pass : ${passes}">
+                            <td th:text="${pass.id}"></td>
+                            <td>
+                                <span th:if="${pass.vendor != null}" th:text="${pass.vendor.companyName}"></span>
+                                <span th:unless="${pass.vendor != null}" th:text="${pass.name}"></span>
+                            </td>
+                            <td th:text="${pass.person}"></td>
+                            <td th:text="${#temporals.format(pass.visitDate, 'dd-MM-yyyy')}"></td>
+                            <td>
+                                <span th:if="${pass.purpose == null}">N/A</span>
+                                <span th:unless="${pass.purpose == null}" th:text="${pass.purpose}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${pass.order != null}">
+                                    <strong th:text="${pass.order.orderId}"></strong>
+                                    <div th:if="${!pass.order.products.isEmpty()}">
+                                        <span th:each="product, iterStat : ${pass.order.products}">
+                                            <span th:text="${product.material.name + ' (' + product.quantity + ' ' + product.material.unit + ')'}"></span>
+                                            <span th:unless="${iterStat.last}">, </span>
+                                        </span>
+                                    </div>
+                                </span>
+                                <span th:if="${pass.order == null}">N/A</span>
+                            </td>
+                            <td>
+                                <span th:switch="${pass.status}">
+                                    <span th:case="PENDING" class="status-badge status-pending" th:text="${pass.status}"></span>
+                                    <span th:case="APPROVED" class="status-badge status-approved" th:text="${pass.status}"></span>
+                                    <span th:case="REJECTED" class="status-badge status-rejected" th:text="${pass.status}"></span>
+                                    <span th:case="*" class="status-badge status-completed" th:text="${pass.status}"></span>
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Stock Reports Section -->
+        <div class="report-section">
+            <h4 class="report-title">Stock Quantity Reports</h4>
+            
+            <!-- Stock Summary Cards -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-white bg-info mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Materials</h5>
+                            <p class="card-text display-6" id="totalMaterials" th:text="${stockSummary.totalMaterials}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-secondary mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Low Stock Items</h5>
+                            <p class="card-text display-6" id="lowStockCount" th:text="${stockSummary.lowStockItems}">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-success mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">In Stock Items</h5>
+                            <p class="card-text display-6" id="inStockCount" th:text="${stockSummary.inStockItems}">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stock Chart -->
+            <div class="chart-container">
+                <canvas id="stockChart"></canvas>
+            </div>
+            
+            <!-- Stock Report Table -->
+            <div class="table-responsive">
+                <table class="table table-striped table-hover" id="stockTable">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Material ID</th>
+                            <th>Material Name</th>
+                            <th>Price</th>
+                            <th>Current Stock</th>
+                            <th>Unit</th>
+                            <th>Threshold</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="material : ${materials}">
+                            <td th:text="${material.id}"></td>
+                            <td th:text="${material.name}"></td>
+                            <td th:text="${'₹' + #numbers.formatDecimal(material.price, 1, 2)}"></td>
+                            <td th:text="${material.stockQuantity}"></td>
+                            <td th:text="${material.unit}"></td>
+                            <td th:text="${material.minimumStockQuantity}"></td>
+                            <td>
+                                <span th:if="${material.stockQuantity < material.minimumStockQuantity}" class="badge bg-danger">Low Stock</span>
+                                <span th:unless="${material.stockQuantity < material.minimumStockQuantity}" class="badge bg-success">In Stock</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+	<script>
+		$(document).ready(function() {
+		    // First, let's verify how we're reading statuses
+		    console.log("=== DEBUG: Reading statuses from table ===");
+		    $('#gatePassTableBody tr').each(function(index) {
+		        const statusElement = $(this).find('td:eq(6) span');
+		        const statusText = statusElement.text().trim();
+		        console.log(`Row ${index + 1} status:`, statusText, "Element:", statusElement[0]);
+		    });
+
+		    // Now store the passes with proper status reading
+		    const allPasses = $('#gatePassTableBody tr').map(function() {
+		        // Try different ways to find the status element
+		        const statusElement = $(this).find('td').eq(6).find('span.status-badge');
+		        if (statusElement.length === 0) {
+		            console.warn("Status element not found in expected format!", $(this).find('td').eq(6).html());
+		        }
+		        
+		        const statusText = statusElement.text().trim();
+		        return {
+		            row: $(this).clone(),
+		            status: statusText
+		        };
+		    }).get();
+
+		    console.log("Stored passes with statuses:", allPasses.map(p => p.status));
+
+		    function filterPasses(status) {
+		        const tableBody = $('#gatePassTableBody');
+		        tableBody.empty();
+		        
+		        console.log(`Filtering for status: ${status}`);
+		        
+		        const filtered = status === 'all' 
+		            ? allPasses 
+		            : allPasses.filter(pass => pass.status === status);
+		        
+		        console.log(`Found ${filtered.length} matches`);
+		        
+		        filtered.forEach(pass => {
+		            tableBody.append(pass.row);
+		        });
+		    }
+
+		    // Event handlers
+		    $('#totalCard').click(() => filterPasses('all'));
+		    $('#approvedCard').click(() => filterPasses('APPROVED'));
+		    $('#pendingCard').click(() => filterPasses('PENDING'));
+		    $('#rejectedCard').click(() => filterPasses('REJECTED'));
+		
+
+	        // Initialize charts with real data
+	        const gatePassCtx = document.getElementById('gatePassChart').getContext('2d');
+	        const stockCtx = document.getElementById('stockChart').getContext('2d');
+	        
+	        // Gate Pass Chart
+	        const gatePassChart = new Chart(gatePassCtx, {
+	            type: 'bar',
+	            data: {
+	                labels: ['Approved', 'Pending', 'Rejected', 'Completed'],
+	                datasets: [{
+	                    label: 'Gate Pass Status Distribution',
+	                    data: [
+	                        `[[${reportSummary.approvedPasses}]]`,
+	                        `[[${reportSummary.pendingPasses}]]`,
+	                        `[[${reportSummary.rejectedPasses}]]`,
+	                        `[[${reportSummary.completedPasses}]]`
+	                    ],
+	                    backgroundColor: [
+	                        'rgba(40, 167, 69, 0.7)',
+	                        'rgba(255, 193, 7, 0.7)',
+	                        'rgba(220, 53, 69, 0.7)',
+	                        'rgba(23, 162, 184, 0.7)'
+	                    ],
+	                    borderColor: [
+	                        'rgba(40, 167, 69, 1)',
+	                        'rgba(255, 193, 7, 1)',
+	                        'rgba(220, 53, 69, 1)',
+	                        'rgba(23, 162, 184, 1)'
+	                    ],
+	                    borderWidth: 1
+	                }]
+	            },
+	            options: {
+	                responsive: true,
+	                maintainAspectRatio: false,
+	                scales: {
+	                    y: {
+	                        beginAtZero: true,
+	                        ticks: {
+	                            precision: 0
+	                        }
+	                    }
+	                }
+	            }
+	        });
+	        
+	        // Stock Chart
+	        const stockChart = new Chart(stockCtx, {
+	            type: 'pie',
+	            data: {
+	                labels: ['Low Stock', 'In Stock'],
+	                datasets: [{
+	                    label: 'Stock Status',
+	                    data: [
+	                        `[[${stockSummary.lowStockItems}]]`,
+	                        `[[${stockSummary.inStockItems}]]`
+	                    ],
+	                    backgroundColor: [
+	                        'rgba(220, 53, 69, 0.7)',
+	                        'rgba(40, 167, 69, 0.7)'
+	                    ],
+	                    borderWidth: 1
+	                }]
+	            },
+	            options: {
+	                responsive: true,
+	                maintainAspectRatio: false,
+	                plugins: {
+	                    tooltip: {
+	                        callbacks: {
+	                            label: function(context) {
+	                                return context.label + ': ' + context.raw;
+	                            }
+	                        }
+	                    }
+	                }
+	            }
+	        });
+
+	        // Export to Excel button click handler
+	        $('#exportExcel').click(function() {
+	            // Create workbook
+	            const wb = XLSX.utils.book_new();
+	            
+	            // Add gate pass sheet
+	            const gatePassTable = document.getElementById('gatePassTable');
+	            const gatePassWS = XLSX.utils.table_to_sheet(gatePassTable);
+	            XLSX.utils.book_append_sheet(wb, gatePassWS, "Gate Passes");
+	            
+	            // Add stock sheet
+	            const stockTable = document.getElementById('stockTable');
+	            const stockWS = XLSX.utils.table_to_sheet(stockTable);
+	            XLSX.utils.book_append_sheet(wb, stockWS, "Stock");
+	            
+	            // Export the workbook
+	            XLSX.writeFile(wb, "GatePass_Stock_Report_" + new Date().toISOString().slice(0,10) + ".xlsx");
+	        });
+	    });
+	</script>
+</body>
+</html>

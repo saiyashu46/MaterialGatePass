@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gatepass System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+   <style>
+    :root {
+        --primary: #4361ee;
+        --primary-light: #e6e9ff;
+        --secondary: #3a86ff;
+        --accent: #ff9e00;
+        --success: #28a745;
+        --warning: #ff9500;
+        --danger: #dc3545;
+        --light-gray: #f8f9fa;
+        --dark-gray: #343a40;
+        --border: #e0e0e0;
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    
+    body {
+        font-family: 'Poppins', sans-serif;
+        background-color: rgb(176, 176, 176);
+        color: #333;
+        padding: 0;
+        margin: 0;
+        /*background-image: linear-gradient(135deg, #f5f7fa 0%, #e4e8ed 100%);*/
+    }
+    
+    .main-container {
+        display: flex;
+        min-height: 100vh;
+    }
+    
+    .sidebar {
+        width: 260px;
+        background-color: rgb(176, 176, 176);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+        padding: 20px 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        border-right: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .sidebar-header {
+        padding: 0 20px 20px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 20px;
+    }
+    
+    .sidebar-logo {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .sidebar-menu {
+        padding: 0 15px;
+    }
+    
+    .menu-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 5px;
+        color:black;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .menu-item:hover, .menu-item.active {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+    
+    .menu-item i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+    }
+    
+    .content-area {
+        flex: 1;
+        padding: 30px;
+        background-color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+    
+    .header-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--dark-gray);
+    }
+    
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 25px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .card-header {
+        background: rgba(255, 255, 255, 0.6);
+        border-bottom: 1px solid var(--border);
+        padding: 18px 25px;
+        border-radius: 12px 12px 0 0 !important;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        backdrop-filter: blur(5px);
+    }
+    
+    .card-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+    .badge {
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        color: white;
+    }
+    
+    .badge-vendor { background: var(--primary); }
+    .badge-visitor { background: var(--secondary); }
+    .badge-material { background: var(--accent); }
+    .badge-customer { background: #6c757d; }
+    
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+    
+    .status-pending { 
+        background: #fff3cd;
+        color: #856404;
+    }
+    .status-approved { 
+        background: #d4edda;
+        color: #155724;
+    }
+    .status-rejected { 
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .btn-primary {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+    
+    .btn-primary:hover {
+        background-color: #3a56d4;
+        border-color: #3a56d4;
+    }
+    
+    .btn-warning {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: white;
+    }
+    
+    .btn-warning:hover {
+        background-color: #e68f00;
+        border-color: #e68f00;
+        color: white;
+    }
+    
+    .btn-secondary {
+        background-color: var(--secondary);
+        border-color: var(--secondary);
+        color: white;
+    }
+    
+    .btn-secondary:hover {
+        background-color: #2d6fc5;
+        border-color: #2d6fc5;
+        color: white;
+    }
+    
+    .table {
+        margin-bottom: 0;
+        background-color: transparent;
+    }
+    
+    .table th {
+        border-top: none;
+        font-weight: 500;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        background-color: rgba(255, 255, 255, 0.6);
+    }
+    
+    .table td {
+        vertical-align: middle;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        background-color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .table tr:hover td {
+        background-color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .action-btn {
+        padding: 5px 10px;
+        font-size: 13px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .form-container {
+        margin-top: 20px;
+        display: none;
+    }
+    
+    .form-card {
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        border: none;
+        background: rgba(255, 255, 255, 0.95);
+    }
+    
+    .form-card .card-body {
+        padding: 25px;
+    }
+    
+    .form-label {
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        padding: 10px 15px;
+        border: 1px solid var(--border);
+        background-color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .material-item {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+        align-items: center;
+    }
+    
+    .material-item .form-select {
+        flex: 2;
+    }
+    
+    .material-item .form-control {
+        flex: 1;
+    }
+    
+    .search-result-item {
+        padding: 12px 15px;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .search-result-item:hover {
+        background-color: var(--light-gray);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6c757d;
+    }
+    
+    .empty-state i {
+        font-size: 50px;
+        color: #dee2e6;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
+</style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-id-card"></i>
+                    <span>GatePass</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="#" class="menu-item active" id="dashboardBtn">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="menu-item" id="visitorSidebarBtn">
+                    <i class="fas fa-user"></i>
+                    Visitor Pass
+                </a>
+                <a href="#" class="menu-item" id="materialSidebarBtn">
+                    <i class="fas fa-box"></i>
+                    Material Pass
+                </a>
+				<br><br><br>
+				<a href="/security/logout" class="btn btn-sm bg-danger btn-outline-danger ms-3" style="color: white;">
+                   <i class="fas fa-sign-out-alt"></i>
+				   Logout
+               </a>
+         
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="content-area">
+            <div class="header">
+                <h1 class="header-title" id="contentTitle">Dashboard</h1>
+                <div class="user-profile">
+                    <div class="user-avatar">SG</div>
+                    <div>
+                        <div class="fw-bold">Security Guard</div>
+                        <div class="small text-muted">Admin</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard Content (Recent Gatepasses) -->
+            <div id="dashboardContent">
+                <!-- Recent Passes Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Gatepasses</h2>
+                
+                    </div>
+                    
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Type</th>
+                                        <th>Details</th>
+                                        <th>Gate In Time</th>
+                                        <th>Gate Out Time</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="pass : ${passes}">
+                                        <td th:text="${pass.idNumber}"></td>
+                                        
+                                        <td>
+                                            <span th:text="${pass.person}" 
+                                                  th:classappend="'badge badge-' + ${#strings.toLowerCase(pass.person)}"></span>
+                                        </td>
+                                        
+                                        <td th:switch="${pass.person.name()}">
+                                            <div th:case="'VENDOR'">
+                                                <strong th:text="${pass.vendor.companyName}"></strong>
+                                                <div class="small text-muted mt-1">
+                                                    <span th:each="product,iter : ${pass.order.products}"
+                                                          th:text="${product.material.name + ' (' + product.quantity + ')' + (iter.last ? '' : ', ')}">
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div th:case="'VISITOR'">
+                                                <strong th:text="${pass.name}"></strong>
+                                                <div class="small text-muted mt-1" th:text="${pass.purpose}"></div>
+                                            </div>
+                                            <div th:case="'CUSTOMER'">
+                                                <strong th:text="${pass.name}"></strong>
+                                                <div class="small text-muted mt-1">
+                                                    <span th:each="product,iter : ${pass.order.products}"
+                                                          th:text="${product.material.name + ' (' + product.quantity + ')' + (iter.last ? '' : ', ')}">
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div th:case="*">N/A</div>
+                                        </td>
+                                        
+                                        <td>
+                                            <div th:text="${#temporals.format(pass.gateInTime, 'dd MMM')}"></div>
+                                            <div class="small text-muted" th:text="${#temporals.format(pass.gateInTime, 'HH:mm')}"></div>
+                                        </td>
+                                        <td>
+                                            <div th:if="${pass.gateOutTime != null}">
+                                                <div th:text="${#temporals.format(pass.gateOutTime, 'dd MMM')}"></div>
+                                                <div class="small text-muted" th:text="${#temporals.format(pass.gateOutTime, 'HH:mm')}"></div>
+                                            </div>
+                                            <div th:unless="${pass.gateOutTime != null}" class="text-muted">
+                                                Not exited
+                                            </div>
+                                        </td>
+                                        
+                                        <td>
+                                            <span th:text="${pass.status}" 
+                                                  th:classappend="'status-badge status-' + ${#strings.toLowerCase(pass.status)}"></span>
+                                        </td>
+                                        
+                                        <td>
+                                            <div class="d-flex gap-2">
+                                                <a th:if="${pass.status.name() != 'APPROVED' and pass.status.name() != 'REJECTED'}" 
+                                                   th:href="@{/security/approve-pass/{id}(id=${pass.id})}" 
+                                                   class="action-btn btn btn-success">
+                                                    <i class="fas fa-check"></i>
+                                                </a>
+                                                <a th:if="${pass.status.name() != 'APPROVED' and pass.status.name() != 'REJECTED'}" 
+                                                   th:href="@{/security/reject-pass/{id}(id=${pass.id})}" 
+                                                   class="action-btn btn btn-danger">
+                                                    <i class="fas fa-times"></i>
+                                                </a>
+                                                <a th:if="${pass.status.name() == 'APPROVED' and pass.gateOutTime == null}" 
+                                                   th:href="@{/security/gateout-pass/{id}(id=${pass.id})}" 
+                                                   class="action-btn btn btn-primary">
+                                                    <i class="fas fa-sign-out-alt"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                   
+                                    
+                                    <tr th:if="${#lists.isEmpty(passes)}">
+                                        <td colspan="7" class="py-5">
+                                            <div class="empty-state">
+                                                <i class="fas fa-inbox"></i>
+                                                <h4>No gatepasses found</h4>
+                                                <p>There are no recent gatepass records to display</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Visitor Pass Form -->
+            <div id="visitorForm" class="form-container">
+                <div class="card form-card">
+                    <div class="card-header">
+                        <h2 class="card-title">New Visitor Pass</h2>
+                        <button type="button" class="btn-close" onclick="showDashboard()"></button>
+                    </div>
+                    <div class="card-body">
+                        <form id="visitorPassForm" th:action="@{/security/submit-visitor-pass-request}" method="post">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="visitorName" class="form-label">Visitor Name</label>
+                                    <input type="text" class="form-control" id="visitorName" name="visitorName" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="companyName" class="form-label">Company/Organization</label>
+                                    <input type="text" class="form-control" id="companyName" name="companyName" required>
+                                </div>
+                            </div>
+                            
+                            
+                            
+                            <div class="row mb-4">
+								<div class="col-md-6">
+	                                <label for="purpose" class="form-label">Purpose of Visit</label>
+	                                <input type="text" class="form-control" id="purpose" name="purpose" required>
+	                            </div>
+                                <div class="col-md-6">
+                                    <label for="contactNumber" class="form-label">Contact Number</label>
+                                    <input type="tel" class="form-control" id="contactNumber" name="contactNumber" required>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end gap-3">
+                                <button type="button" class="btn btn-outline-secondary" onclick="showDashboard()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-2"></i> Submit Request
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Material Pass Form -->
+            <div id="materialForm" class="form-container">
+                <div class="card form-card">
+                    <div class="card-header">
+                        <h2 class="card-title">New Material Pass</h2>
+                        <button type="button" class="btn-close" onclick="showDashboard()"></button>
+                    </div>
+                    <div class="card-body">
+                        <form id="materialPassForm" th:action="@{/security/submit-material-pass-request}" method="post">
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="materialRequestor" class="form-label">Requestor Name</label>
+                                    <input type="text" class="form-control" id="materialRequestor" name="requestorName" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="contact" class="form-label">Contact Number</label>
+                                    <input type="text" class="form-control" id="contact" name="contact" required>
+                                </div>
+                            </div>
+                            
+                            <h5 class="mb-3">Materials Information</h5>
+                            <div id="materialsContainer">
+                                <div class="material-item">
+                                    <select class="form-select" name="materials[0].materialId" required>
+                                        <option value="">Select Material</option>
+                                        <option th:each="material : ${materials}" 
+                                                th:value="${material.id}"
+                                                th:text="${material.name + ' (' + material.stockQuantity + ' in stock)'}">
+                                        </option>
+                                    </select>
+                                    <input type="number" class="form-control" name="materials[0].quantity" placeholder="Quantity" min="1" required>
+                                    <button type="button" class="btn btn-outline-danger" disabled>
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <button type="button" id="addMaterialBtn" class="btn btn-outline-warning mt-3">
+                                <i class="fas fa-plus me-2"></i> Add Another Material
+                            </button>
+                            
+                            <div class="d-flex justify-content-end gap-3 mt-5">
+                                <button type="button" class="btn btn-outline-secondary" onclick="showDashboard()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-2"></i> Submit Request
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const materials = /*[[${materials}]]*/ [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set dashboard as default view
+            showDashboard();
+            
+            // Sidebar navigation
+            document.getElementById('dashboardBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                showDashboard();
+                setActiveMenuItem('dashboardBtn');
+            });
+            
+            document.getElementById('visitorSidebarBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                showVisitorForm();
+                setActiveMenuItem('visitorSidebarBtn');
+            });
+            
+            document.getElementById('materialSidebarBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                showMaterialForm();
+                setActiveMenuItem('materialSidebarBtn');
+            });
+            
+            // Add material button
+            document.getElementById('addMaterialBtn').addEventListener('click', addMaterialRow);
+            
+            // Form submission handlers
+            document.getElementById('visitorPassForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitForm(this);
+            });
+            
+            document.getElementById('materialPassForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitForm(this);
+            });
+        });
+
+        function showDashboard() {
+            document.getElementById('dashboardContent').style.display = 'block';
+            document.getElementById('visitorForm').style.display = 'none';
+            document.getElementById('materialForm').style.display = 'none';
+            document.getElementById('contentTitle').textContent = 'Dashboard';
+            setActiveMenuItem('dashboardBtn');
+        }
+
+        function showVisitorForm() {
+            document.getElementById('dashboardContent').style.display = 'none';
+            document.getElementById('visitorForm').style.display = 'block';
+            document.getElementById('materialForm').style.display = 'none';
+            document.getElementById('contentTitle').textContent = 'Visitor Pass';
+        }
+
+        function showMaterialForm() {
+            document.getElementById('dashboardContent').style.display = 'none';
+            document.getElementById('visitorForm').style.display = 'none';
+            document.getElementById('materialForm').style.display = 'block';
+            document.getElementById('contentTitle').textContent = 'Material Pass';
+        }
+
+        function setActiveMenuItem(itemId) {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.getElementById(itemId).classList.add('active');
+        }
+
+        function addMaterialRow() {
+            const container = document.getElementById('materialsContainer');
+            const index = container.children.length;
+            const div = document.createElement('div');
+            div.className = 'material-item';
+            
+            // Material select
+            const select = document.createElement('select');
+            select.className = 'form-select';
+            select.name = `materials[${index}].materialId`;
+            select.required = true;
+            
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = 'Select Material';
+            select.appendChild(defaultOption);
+            
+            materials.forEach(material => {
+                const option = document.createElement('option');
+                option.value = material.id;
+                option.textContent = `${material.name} (${material.stockQuantity} in stock)`;
+                select.appendChild(option);
+            });
+            
+            // Quantity input
+            const qtyInput = document.createElement('input');
+            qtyInput.type = 'number';
+            qtyInput.className = 'form-control';
+            qtyInput.name = `materials[${index}].quantity`;
+            qtyInput.placeholder = 'Quantity';
+            qtyInput.min = 1;
+            qtyInput.required = true;
+            
+            // Remove button
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn btn-outline-danger';
+            removeBtn.innerHTML = '<i class="fas fa-trash"></i>';
+            removeBtn.onclick = function() {
+                if (container.children.length > 1) {
+                    div.remove();
+                }
+            };
+            
+            div.appendChild(select);
+            div.appendChild(qtyInput);
+            div.appendChild(removeBtn);
+            container.appendChild(div);
+            
+            // Scroll to the new row
+            div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function submitForm(form) {
+            const formData = new FormData(form);
+            const action = form.getAttribute('action');
+            
+            fetch(action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                }
+                throw new Error('Network response was not ok');
+            })
+            .then(data => {
+                alert('Form submitted successfully!');
+                form.reset();
+                showDashboard();
+                // Optionally refresh the page or update the table
+                location.reload();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('There was a problem submitting the form');
+            });
+        }
+        /*]]>*/
+    </script>
+
+    <!-- Bootstrap & Font Awesome JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

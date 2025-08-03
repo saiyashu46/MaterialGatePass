@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Material Gate Pass System | Store Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .sidebar {
+            background-color: var(--primary-color);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 5px;
+            border-radius: 5px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: var(--secondary-color);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .header {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .tab-content {
+            padding: 20px 0;
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        
+        .stat-card {
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .stat-card .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-card .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        /* Vendor Management Styles */
+        .vendor-card {
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        /* Gate Pass Styles */
+        .gatepass-form .form-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        /* Order Form Styles */
+        .order-item {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+        
+        /* Inventory Styles */
+        .inventory-card {
+            transition: all 0.3s;
+        }
+        
+        .inventory-card.low-stock {
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        /* Data Table Styles */
+        .data-table th {
+            background-color: var(--light-color);
+        }
+        
+        .badge-primary {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 15px;
+        }
+        
+        .logo img {
+            max-width: 80%;
+        }
+        
+        .logo h4 {
+            margin-top: 10px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .recent-activity {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .recent-activity li {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .recent-activity li:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-time {
+            font-size: 12px;
+            color: #95a5a6;
+        }
+        
+        .table th {
+            background-color: var(--light-color);
+            border-top: none;
+        }
+        
+        /* Highlight styles */
+        .highlight-row {
+            background-color: #fff3cd !important;
+            animation: highlight-fade 3s ease-out;
+        }
+        
+        .highlight-order {
+            background-color: #d4edda !important;
+            animation: highlight-fade 3s ease-out;
+        }
+        
+        @keyframes highlight-fade {
+            0% { background-color: #fff3cd; }
+            100% { background-color: inherit; }
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar .nav-link span {
+                display: none;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+        .stock-available {
+            background-color: #ccffcc;
+            color: black;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        .stock-unavailable {
+            background-color: #ffcccc;
+            color: black;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+		.highlight-pending {
+		           animation: pulse-border 2s ease-in-out;
+		           border-left: 4px solid #ffc107 !important;
+		       }
+		       
+		       .highlight-active {
+		           animation: pulse-border 2s ease-in-out;
+		           border-left: 4px solid #28a745 !important;
+		       }
+		       
+		       @keyframes pulse-border {
+		           0% { border-left-width: 4px; }
+		           50% { border-left-width: 8px; }
+		           100% { border-left-width: 4px; }
+		       }
+		       
+		       .table-hover tbody tr {
+		           border-left: 4px solid transparent;
+		           transition: border-left 0.3s ease;
+		       }
+    </style>
+</head>
+<body>
+    <div class="sidebar col-md-3 col-lg-2">
+        <div class="logo">
+            <i class="fas fa-warehouse fa-3x mb-2"></i>
+            <h4>Material Gate Pass</h4>
+        </div>
+        <ul class="nav flex-column" id="mainMenu">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="vendors">
+                    <i class="fas fa-truck"></i> <span>Vendor Management</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="gatepass">
+                    <i class="fas fa-id-card"></i> <span>Create Gate Pass</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="orders">
+                    <i class="fas fa-shopping-cart"></i> <span>Orders</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="inventory">
+                    <i class="fas fa-boxes"></i> <span>Inventory</span>
+                </a>
+            </li>
+            
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="visitors">
+                    <i class="fas fa-users"></i> <span>Visitors</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-section="settings">
+                    <i class="fas fa-cog"></i> <span>Settings</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h2 id="currentSection">Dashboard</h2>
+            <div class="user-profile">
+                <span><b th:text="${manager.name}"></b> <small class="text-muted">Store Manager</small></span>
+            </div>
+            <div>
+                <a th:href="@{/manager/logout}" class="btn btn-sm btn-danger">
+                  <i class="fas fa-sign-out-alt me-1"></i> Logout
+              </a>
+            </div>
+        </div>
+
+        <div class="tab-content">
+            <!-- Dashboard Section -->
+            <div class="tab-pane fade show active" id="dashboard-section">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="card-body" style="cursor: pointer;" id="pendingGatepassCard">
+                                <div class="stat-value"
+                                     th:text="${#lists.size(rgPasses.?[status != null and status.name() == 'PENDING'])}">-</div>
+
+                                <div class="stat-label">Pending Gate Passes</div>
+                                <i class="fas fa-id-card float-end mt-3 text-muted"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            
+                                <div class="card-body" >
+                                    <a style="cursor: pointer;" data-section="vendors">
+                                    <div class="stat-value" th:text="${vendors != null ? #lists.size(vendors) : 0}">0</div>
+                                    <div class="stat-label">Total Vendors</div>
+                                    <i class="fas fa-truck float-end mt-3 text-muted"></i>
+                                    </a>
+                                </div>
+                            
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="card-body" style="cursor: pointer;" id="activeOrdersCard">
+                                <a style="cursor: pointer;">
+                                <div class="stat-value" th:text="${activeOrders}"></div>
+                                <div class="stat-label">Active Orders</div>
+                                <i class="fas fa-shopping-cart float-end mt-3 text-muted"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="card-body">
+                                <a style="cursor: pointer;" data-section="inventory">
+                                <div class="stat-value" th:text="${lowStockCount}">8</div>
+                                <div class="stat-label">Low Stock Items</div>
+                                <i class="fas fa-exclamation-triangle float-end mt-3 text-muted"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Recent Gate Pass Activities</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Pass ID</th>
+                                                <th>Type</th>
+                                                <th>Vendor/Visitor</th>
+                                                <th>Material</th>
+                                                <th>Status</th>
+                                                
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="rgp : ${rgPasses}" th:id="${'gatepass-' + rgp.id}">
+                                                <td th:text="${#temporals.format(rgp.visitDate,'dd/MM/yyyy')}">GP-2023-0567</td>
+                                                <td><span class="badge bg-primary" th:if="${rgp.person.name() == 'VENDOR'}">Vendor</span>
+                                                    <span class="badge bg-info text-dark" th:if="${rgp.person.name() == 'VISITOR'}">Visitor</span>
+                                                    <span class="badge bg-info text-secondary" th:if="${rgp.person.name() == 'CUSTOMER'}">Customer</span></td>
+                                                <td>
+                                                    <span th:if="${rgp.person.name() == 'VENDOR'}" th:text="${rgp.vendor.companyName}"></span>
+                                                    <span th:unless="${rgp.person.name() == 'VENDOR'}" th:text="${rgp.name}"></span>
+                                                </td>
+                                                <td >
+                                                    <th:block th:if="${rgp.person.name() == 'VISITOR'}">--- Not Applicable ---</th:block>
+                                                    <th:block th:unless="${rgp.person.name() == 'VISITOR'}">
+                                                    <ul th:each="product : ${rgp.order.products}">
+                                                        <li th:text="${product.material.name +' ('+product.quantity +' '+product.material.unit+  ')'}"></li>
+                                                    </ul>
+                                                    </th:block>
+                                                </td>
+                                                <td><span class="badge bg-warning text-dark" th:text="${rgp.status}">Pending</span></td>
+                                                
+                                            </tr>
+                                           
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    
+                </div>
+            </div>
+
+            <!-- Vendor Management Section -->
+            <div class="tab-pane fade" id="vendors-section">
+                <h3 class="section-title">Vendors</h3>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Registered Vendors</h5>
+                        <button class="btn btn-sm btn-primary" id="addVendorBtn">
+                            <i class="fas fa-plus"></i> Add Vendor
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Vendor ID</th>
+                                        <th>Company Name</th>
+                                        <th>Contact Person</th>
+                                        
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="vendor : ${vendors}">
+                                        <td th:text="${vendor.vendorId}"></td>
+                                        <td th:text="${vendor.companyName}"></td>
+                                        <td th:text="${vendor.name}"></td>
+                                        
+                                    </tr>
+                                   
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Add Vendor Modal -->
+                <div class="modal fade" id="vendorModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Add New Vendor</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form th:action="@{/manager/add-vendor}" method="post">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Company Name</label>
+                                                <input type="text" name="companyName" class="form-control" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Contact Person</label>
+                                                <input type="text" name="name" class="form-control" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Phone Number</label>
+                                                <input type="tel" name="phoneNumber" class="form-control" pattern="[0-9]{10}" maxlength="10" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Email</label>
+                                                <input type="email" name="email" class="form-control" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Address</label>
+                                        <textarea class="form-control" name="address" rows="3"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Save Vendor</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        <!-- Create Gate Pass Section -->
+        <div class="tab-pane fade" id="gatepass-section">
+            <h3 class="section-title">Create New Gate Pass</h3>
+            
+            <div class="card">
+                <div class="card-body gatepass-form">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-section">
+                                <h5><i class="fas fa-info-circle"></i> Basic Information</h5>
+                                <div class="mb-3">
+                                    <label class="form-label">Pass Type</label>
+                                    <select class="form-select" id="passType" onchange="toggleFields()">
+                                        <option value="vendor">Vendor Material Pass</option>
+                                        <option value="visitor">Visitor Pass</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Vendor Fields (initially hidden) -->
+                                <div id="vendorFields" style="display: none;">
+                                    <div class="mb-3" id="vendorSection">
+                                        <label class="form-label">Select Vendor</label>
+                                        <select class="form-select" id="vendorDropdown">
+                                            <option value="">Select Vendor</option>
+                                            <option th:each="vendor : ${vendors}"
+                                                    th:value="${vendor.id}"
+                                                    th:text="${vendor.companyName}">
+                                            </option>
+                                        </select>
+                                    </div>
+    
+                                    <div class="mb-3" id="orderSection">
+                                        <label class="form-label">Select Order</label>
+                                        <select class="form-select" id="orderDropdown">
+                                            <option value="">Select Order</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Arrival Date</label>
+                                        <input type="date" class="form-control" id="vendorArrivalDate">
+                                    </div>
+                                </div>
+                                
+                                <!-- Visitor Fields (initially hidden) -->
+                                <div id="visitorFields" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">Visitor Name</label>
+                                        <input type="text" class="form-control" id="visitorName">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Purpose</label>
+                                        <input type="text" class="form-control" id="visitorPurpose">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Contact Number</label>
+                                        <input type="text" class="form-control" id="visitorContact">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Date Of Arrival</label>
+                                        <input type="date" class="form-control" id="visitorArrivalDate">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary" onclick="generateGatePass()">Generate Gate Pass</button>
+                </div>
+            </div>
+        </div>
+            
+            <!-- Place Orders Section -->
+            <div class="tab-pane fade" id="orders-section">
+                <h3 class="section-title">Place New Order</h3>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Order Items</h5>
+                            </div>
+                            <div class="card-body" id="orderItemsContainer">
+                                <!-- Order items will be added here dynamically -->
+                                
+                                <div class="dropdown mb-3">
+                                    <button class="btn btn-outline-primary dropdown-toggle" type="button" id="materialDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-plus"></i> Add Item
+                                    </button>
+                                    <ul class="dropdown-menu" aria-labelledby="materialDropdown">
+                                        <li th:each="material : ${materials}">
+                                            <a class="dropdown-item add-material" href="#" 
+                                               th:data-id="${material.id}"
+                                               th:data-name="${material.name}"
+                                               th:data-price="${material.price}">
+                                                <span th:text="${material.name}"></span> 
+                                                (<span th:text="${'₹' + material.price}"></span>)
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Order Summary</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Subtotal:</span>
+                                    <span id="subtotal">₹0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Tax (5%):</span>
+                                    <span id="tax">₹0.00</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between fw-bold">
+                                    <span>Total:</span>
+                                    <span id="total">₹0.00</span>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Select Vendor</label>
+                                    <select class="form-select" id="vendorSelect">
+                                        <option value="">-- Select Vendor --</option>
+                                        <option th:each="vendor : ${vendors}" 
+                                                th:text="${vendor.companyName}" 
+                                                th:value="${vendor.id}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Delivery Date</label>
+                                    <input type="date" class="form-control" id="deliveryDate">
+                                </div>
+                                <button class="btn btn-primary w-100 mt-3" id="placeOrderBtn">
+                                    <i class="fas fa-paper-plane"></i> Place Order
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mt-4" id="ordersTable-section">
+                    <div class="card-header">
+                        <h5 class="mb-0">Orders</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order Id</th>
+                                        <th>Date</th>
+                                        <th>Company</th>
+                                        <th>Material</th>
+                                        <th>Status</th>
+                                        
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <th:block th:each="order : ${orders}" th:with="orderId=${order.id}">
+                                        
+                                        <tr th:if="${order.vendor != null}" th:id="${'order-' + order.id}">
+                                            <td th:text="${order.id}"></td>
+                                            <td th:text="${#temporals.format(order.createdTime, 'dd/MM/yyyy')}"></td>
+                                            <td th:text="${order.vendor.companyName}"></td>
+                                            <td>
+                                                <ul th:each="product :${order.products}">
+                                                    <li th:text="${product.material.name +' ('+product.quantity +' '+product.material.unit+  ')'}"></li>
+                                                </ul>
+                                            </td>
+                                            <td>
+                                              <ul>
+                                                <li th:each="pass : ${passes}" th:if="${pass.order?.id == orderId}">
+                                                  <span th:if="${pass.status.name() == 'PENDING'}">Pending (Active)</span>
+                                                  <span th:if="${pass.status.name() == 'APPROVED' and pass.gateOutTime !=null}" >Completed</span>
+                                                  <span th:if="${pass.status.name() == 'APPROVED' and pass.gateOutTime == null}" >Pending (Active)</span>
+                                                </li>
+                                              </ul>
+                                            </td>
+
+                                        </tr>
+                                    </th:block>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Inventory Section -->
+            <div class="tab-pane fade" id="inventory-section">
+                <h3 class="section-title">Inventory Management</h3>
+                
+				<div class="row">
+				    <div class="col-md-3" th:each="material : ${materials}">
+				        <div class="card inventory-card" th:classappend="${material.stockQuantity != null and material.minimumStockQuantity != null and material.stockQuantity < material.minimumStockQuantity} ? 'low-stock' : ''">
+				            <div class="card-body">
+				                <div class="d-flex justify-content-between">
+				                    <div>
+				                        <h6 th:text="${material.name} ?: 'Unknown Material'"></h6>
+				                        <small class="text-muted" th:text="${material.unit} ?: 'N/A'"></small>
+				                    </div>
+				                    <!-- Warning icon only shows when stock is below minimum -->
+				                    <i class="fas fa-exclamation-triangle text-danger" 
+				                       th:if="${material.stockQuantity != null and material.minimumStockQuantity != null and material.stockQuantity < material.minimumStockQuantity}"></i>
+				                </div>
+				                <div class="mt-3">
+				                    <div class="progress" style="height: 8px;">
+				                        <!-- Progress bar showing quantity relative to max (5000) -->
+				                        <div class="progress-bar"
+				                             th:classappend="${material.stockQuantity != null and material.minimumStockQuantity != null and material.stockQuantity >= material.minimumStockQuantity} ? 
+				                                             'bg-success' : 'bg-danger'"
+				                             th:style="${material.stockQuantity != null} ? 
+				                                        'width: ' + (${material.stockQuantity} * 100 / 5000) + '%' : 'width: 0%'">
+				                        </div>
+				                    </div>
+				                    <div class="d-flex justify-content-between mt-1">
+				                        <small th:text="${material.stockQuantity} != null ? ${material.stockQuantity} + ' left' : '0 left'"></small>
+				                        <small th:text="'Min: ' + (${material.minimumStockQuantity} ?: 0)"></small>
+				                    </div>
+				                    <!-- Optional: Show max quantity if you want -->
+				                    <small class="text-muted d-block">Max: 5000</small>
+				                </div>
+				            </div>
+				        </div>
+				    </div>
+				</div>
+					
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Inventory Movement</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Material</th>
+                                        <th>Type</th>
+                                        <th>Quantity</th>
+                                        <th>GatePass</th>
+                                        <th>By</th>
+                                    </tr>
+                                </thead>
+								<tbody>
+								    <!-- Loop through top 10 gate passes only -->
+								    <th:block th:each="pass, iter : ${movement}">
+								        <th:block th:if="${iter.index < 10}">
+								            
+								            <!-- Case 1: Visitor -->
+								            <tr th:if="${pass.order == null and pass.gateOutTime != null}">
+								                <td th:text="${#temporals.format(pass.visitDate, 'dd/MM/yyyy')}">12/05/2023</td>
+								                <td>—</td>
+								                <td><span class="badge bg-info">Visitor</span></td>
+								                <td>—</td>
+								                <td th:text="${pass.idNumber}">GP-2023-0001</td>
+								                <td th:text="${pass.name}">Visitor Name</td>
+								            </tr>
+
+								            <!-- Case 2: Vendor or Customer -->
+								            <th:block th:if="${pass.order != null and pass.gateOutTime != null}">
+								                <tr th:each="product : ${pass.order.products}">
+								                    <td th:text="${#temporals.format(pass.gateOutTime, 'dd/MM/yyyy')}">12/05/2023</td>
+								                    <td th:text="${product.material.name + ' (' + product.material.unit + ')'}">Material Name</td>
+								                    <td>
+								                        <span th:if="${pass.person.name() == 'VENDOR'}" class="badge bg-success">In</span>
+								                        <span th:if="${pass.person.name() == 'CUSTOMER'}" class="badge bg-danger">Out</span>
+								                    </td>
+								                    <td th:text="${product.quantity + ' ' + product.material.unit}">50 bags</td>
+								                    <td th:text="${pass.idNumber}">GP-2023-0567</td>
+								                    <td>
+								                        <span th:if="${pass.person.name() == 'VENDOR'}" th:text="${pass.vendor.companyName}">Vendor Co.</span>
+								                        <span th:if="${pass.person.name() == 'CUSTOMER'}" th:text="${pass.name}">Customer Name</span>
+								                    </td>
+								                </tr>
+								            </th:block>
+
+								        </th:block>
+								    </th:block>
+								</tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+			
+
+           
+
+            <!-- Visitors Section -->
+            <div class="tab-pane fade" id="visitors-section">
+                <h3 class="section-title">Visitor Management</h3>
+                
+                <div class="row">
+                    
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">GatePass Requests</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Requestor Name</th>
+                                                <th>Pass Type</th>
+                                                <th>Contact</th>
+												<th>Order</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+											<tr th:each="pass : ${passes}" 
+											    th:if="${(pass.person.name() == 'VISITOR' or pass.person.name() == 'CUSTOMER')
+												and pass.status.name() == 'PENDING'}">
+											    
+											    <td th:text="${pass.name}"></td>
+											    <td th:text="${pass.person}"></td>
+											    <td th:text="${pass.contact}"></td>
+												
+
+											    <td>
+											        <div th:if="${pass.person.name() == 'CUSTOMER'}">
+											            <div th:each="product : ${pass.order.products}">
+											                <span th:text="${product.material.name + ' (' + product.quantity + ' ' +product.material.unit+ ')'}"
+															th:class="${product.quantity > product.material.stockQuantity ? 'stock-unavailable' : 'stock-available'}"></span><br/>
+											            </div>
+											        </div>
+											    </td>
+
+											    <td>
+											        <button type="button" th:data-id="${passId}" th:onclick="'verifyRequest(' +${pass.id} +')'" class="btn btn-sm btn-outline-success">
+											            <i class="fas fa-check-circle"></i> Verify
+											        </button>
+													<button type="button" th:onclick="'cancelRequest(' + ${pass.id} + ')'" class="btn btn-sm btn-outline-danger">
+													    <i class="fas fa-times-circle"></i> Cancel
+													</button>
+											    </td>
+											</tr>  
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+			<!-- Settings Section -->
+			<div class="tab-pane fade" id="settings-section">
+			    <h3 class="section-title">Manager Settings</h3>
+			    <div class="row">
+			        
+
+			        <!-- Password Change -->
+			        <div class="col-md-6">
+			            <div class="card">
+			                <div class="card-header bg-warning">
+			                    <h5 class="mb-0">Change Password</h5>
+			                </div>
+			                <div class="card-body">
+			                    <form action="/manager/change-password" method="post" id="passwordForm">
+			                        <div class="mb-3">
+			                            <label class="form-label">Current Password</label>
+			                            <input type="password" class="form-control" name="currentPassword" required>
+			                        </div>
+			                        <div class="mb-3">
+			                            <label class="form-label">New Password</label>
+			                            <input type="password" class="form-control" name="newPassword" id="newPassword" >
+			                            <small class="text-muted"></small>
+			                        </div>
+			                        <div class="mb-3">
+			                            <label class="form-label">Confirm New Password</label>
+			                            <input type="password" class="form-control" name="confirmPassword" id="confirmPassword" required>
+			                            <div class="invalid-feedback">Passwords do not match</div>
+			                        </div>
+			                        <button type="submit" class="btn btn-warning">
+			                            <i class="fas fa-key me-2"></i>Change Password
+			                        </button>
+			                    </form>
+			                </div>
+			            </div>
+			        </div>
+			    </div>
+			</div>
+
+			
+        </div>
+    </div>
+
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<script>
+	    // Tab Navigation
+	    document.querySelectorAll('#mainMenu .nav-link').forEach(link => {
+	        link.addEventListener('click', function(e) {
+	            e.preventDefault();
+	            
+	            // Update active state in sidebar
+	            document.querySelectorAll('#mainMenu .nav-link').forEach(navLink => {
+	                navLink.classList.remove('active');
+	            });
+	            this.classList.add('active');
+	            
+	            // Update current section title
+	            const sectionName = this.querySelector('span').textContent;
+	            document.getElementById('currentSection').textContent = sectionName;
+	            
+	            // Show the corresponding section
+	            const sectionId = this.getAttribute('data-section');
+	            document.querySelectorAll('.tab-pane').forEach(section => {
+	                section.classList.remove('show', 'active');
+	            });
+	            document.getElementById(`${sectionId}-section`).classList.add('show', 'active');
+	        });
+	    });
+
+	    // Initialize the page
+	    document.addEventListener('DOMContentLoaded', function() {
+	        // Add Vendor Modal
+	        const vendorModal = new bootstrap.Modal(document.getElementById('vendorModal'));
+	        document.getElementById('addVendorBtn').addEventListener('click', function() {
+	            vendorModal.show();
+	        });
+	        
+	        // Pending Gate Passes Card Click Handler
+	        document.getElementById('pendingGatepassCard').addEventListener('click', function() {
+	            // Remove existing highlights
+	            document.querySelectorAll('.highlight-pending').forEach(el => {
+	                el.classList.remove('highlight-pending');
+	            });
+	            
+	            // Highlight pending gate passes
+	            let hasPending = false;
+	            document.querySelectorAll('#dashboard-section tbody tr').forEach(row => {
+	                const statusBadge = row.querySelector('.badge.bg-warning');
+	                if (statusBadge && statusBadge.textContent.trim() === 'PENDING') {
+	                    row.classList.add('highlight-pending');
+	                    hasPending = true;
+	                    
+	                    // Scroll to first pending if not visible
+	                    if(!document.querySelector('.highlight-pending-visible')) {
+	                        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	                        row.classList.add('highlight-pending-visible');
+	                    }
+	                }
+	            });
+	            
+	            if(!hasPending) {
+	                showAlert('No pending gate passes found', 'info');
+	            }
+	        });
+
+	        // Active Orders Card Click Handler
+	        document.getElementById('activeOrdersCard').addEventListener('click', function() {
+	            // Navigate to orders section
+	            document.querySelector('#mainMenu .nav-link[data-section="orders"]').click();
+	            
+	            setTimeout(() => {
+	                // Remove existing highlights
+	                document.querySelectorAll('.highlight-active').forEach(el => {
+	                    el.classList.remove('highlight-active');
+	                });
+	                
+	                // Highlight active orders
+	                let hasActive = false;
+	                document.querySelectorAll('#ordersTable-section tbody tr').forEach(row => {
+	                    const statusText = row.querySelector('td:nth-child(5) span');
+	                    if (statusText && statusText.textContent.includes('Pending (Active)')) {
+	                        row.classList.add('highlight-active');
+	                        hasActive = true;
+	                        
+	                        // Scroll to first active if not visible
+	                        if(!document.querySelector('.highlight-active-visible')) {
+	                            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	                            row.classList.add('highlight-active-visible');
+	                        }
+	                    }
+	                });
+	                
+	                if(!hasActive) {
+	                    showAlert('No active orders found', 'info');
+	                }
+	            }, 100);
+	        });
+
+	        // Quick action buttons navigation
+	        document.querySelectorAll('[data-section]').forEach(button => {
+	            if(button.tagName === 'BUTTON' || button.tagName === 'A') {
+	                button.addEventListener('click', function(e) {
+	                    if(this.hasAttribute('data-section')) {
+	                        e.preventDefault();
+	                        const section = this.getAttribute('data-section');
+	                        
+	                        // Update menu active state
+	                        document.querySelectorAll('#mainMenu .nav-link').forEach(link => {
+	                            link.classList.remove('active');
+	                            if(link.getAttribute('data-section') === section) {
+	                                link.classList.add('active');
+	                            }
+	                        });
+	                        
+	                        // Update current section title
+	                        const sectionName = document.querySelector(`#mainMenu .nav-link[data-section="${section}"] span`).textContent;
+	                        document.getElementById('currentSection').textContent = sectionName;
+	                        
+	                        // Show the corresponding section
+	                        document.querySelectorAll('.tab-pane').forEach(panel => {
+	                            panel.classList.remove('show', 'active');
+	                        });
+	                        document.getElementById(`${section}-section`).classList.add('show', 'active');
+	                        
+	                        // Scroll to top
+	                        window.scrollTo(0, 0);
+	                    }
+	                });
+	            }
+	        });
+	        
+	        // Gate Pass Type Toggle
+	        toggleFields();
+	    });
+
+	    function toggleFields() {
+	        let passType = document.getElementById("passType").value;
+	        const vendorFields = document.getElementById("vendorFields");
+	        const visitorFields = document.getElementById("visitorFields");
+	        
+	        if (passType === "vendor") {
+	            vendorFields.style.display = "block";
+	            visitorFields.style.display = "none";
+	        } else if (passType === "visitor") {
+	            vendorFields.style.display = "none";
+	            visitorFields.style.display = "block";
+	        } else {
+	            vendorFields.style.display = "none";
+	            visitorFields.style.display = "none";
+	        }
+	    }
+
+	    function loadOrders() {
+	        let vendor = document.getElementById("vendorDropdown").value;
+	        let orderDropdown = document.getElementById("orderDropdown");
+	        orderDropdown.innerHTML = "<option value=''>Select Order</option>";
+	        
+	        let orders = {
+	            "vendor1": ["Order 101", "Order 102"],
+	            "vendor2": ["Order 201", "Order 202"]
+	        };
+
+	        if (vendor in orders) {
+	            orders[vendor].forEach(order => {
+	                let option = document.createElement("option");
+	                option.text = order;
+	                option.value = order;
+	                orderDropdown.add(option);
+	            });
+	        }
+	    }
+	    
+	    async function generateGatePass() {
+	        const passType = document.getElementById('passType').value;
+
+	        if (passType === 'visitor') {
+	            const name = document.getElementById('visitorName').value;
+	            const purpose = document.getElementById('visitorPurpose').value;
+	            const contact = document.getElementById('visitorContact').value;
+	            const date = document.getElementById('visitorArrivalDate').value;
+
+	            const url = `/manager/gatepass/visitor?name=${name}&purpose=${purpose}&contact=${contact}&arrivalDate=${date}`;
+
+	            try {
+	                const response = await fetch(url, {
+	                    method: 'POST'
+	                });
+
+	                if (!response.ok) {
+	                    throw new Error('Failed to create Visitor Gatepass');
+	                }
+
+	                const result = await response.text(); 
+	                showAlert("Visitor gatepass is successfully created", "success");
+	            } catch (error) {
+	                console.error(error);
+	                showAlert("Error: " + error.message, "danger");
+	            }
+	        }
+	        
+	        else if (passType === 'vendor'){
+	            const vendorId = document.getElementById('vendorDropdown').value;
+	            const orderId = document.getElementById('orderDropdown').value;
+	            const date = document.getElementById('vendorArrivalDate').value;
+	            
+	            const url = `/manager/gatepass/vendor?vendorId=${vendorId}&orderId=${orderId}&visitDate=${date}`;
+	            try{
+	                const response = await fetch(url,{
+	                    method : 'POST',
+	                });
+	                if (!response.ok){
+	                    throw new Error('Failed to create GatePass');
+	                }
+	                
+	                const result = await response.text();
+	                showAlert("Vendor Gate Pass create Successfully", "success");    
+	            }
+	            catch(error){
+	                console.error(error);
+	                showAlert("Error : "+error.message, "danger");
+	            }
+	        }
+	    }
+
+	    // Order Management Functions
+	    document.addEventListener('DOMContentLoaded', function() {
+	        const orderItems = [];
+	        
+	        // Add material to order
+	        document.querySelectorAll('.add-material').forEach(item => {
+	            item.addEventListener('click', function(e) {
+	                e.preventDefault();
+	                
+	                const materialId = this.getAttribute('data-id');
+	                const materialName = this.getAttribute('data-name');
+	                const materialPrice = parseFloat(this.getAttribute('data-price'));
+	                
+	                // Check if material already exists in order
+	                const existingItem = orderItems.find(item => item.id === materialId);
+	                if (existingItem) {
+	                    existingItem.quantity += 1;
+	                    updateOrderItem(existingItem);
+	                } else {
+	                    const newItem = {
+	                        id: materialId,
+	                        name: materialName,
+	                        price: materialPrice,
+	                        quantity: 1
+	                    };
+	                    orderItems.push(newItem);
+	                    addOrderItemToDOM(newItem);
+	                }
+	                
+	                updateOrderSummary();
+	            });
+	        });
+	        
+	        // Add order item to DOM
+	        function addOrderItemToDOM(item) {
+	            const orderItemHTML = `
+	                <div class="order-item mb-3" id="item-${item.id}">
+	                    <div class="d-flex justify-content-between align-items-center">
+	                        <div>
+	                            <strong>${item.name}</strong>
+	                            <div class="text-muted">₹${item.price.toFixed(2)} per unit</div>
+	                        </div>
+	                        <div class="input-group" style="width: 150px;">
+	                            <button class="btn btn-outline-secondary decrease-qty" type="button" data-id="${item.id}">-</button>
+	                            <input type="number" min="1" class="form-control text-center item-qty" value="${item.quantity}" data-id="${item.id}">
+	                            <button class="btn btn-outline-secondary increase-qty" type="button" data-id="${item.id}">+</button>
+	                        </div>
+	                        <div class="text-end" style="width: 100px;" id="item-total-${item.id}">
+	                            ₹${(item.price * item.quantity).toFixed(2)}
+	                        </div>
+	                        <button class="btn btn-sm btn-outline-danger remove-item" data-id="${item.id}">
+	                            <i class="fas fa-trash"></i>
+	                        </button>
+	                    </div>
+	                </div>
+	            `;
+	            
+	            // Insert before the "Add Item" button
+	            const container = document.getElementById('orderItemsContainer');
+	            const addItemDiv = container.querySelector('.dropdown');
+	            container.insertAdjacentHTML('beforeend', orderItemHTML);
+	            
+	            // Add event listeners for the new buttons
+	            document.querySelector(`.decrease-qty[data-id="${item.id}"]`).addEventListener('click', decreaseQuantity);
+	            document.querySelector(`.increase-qty[data-id="${item.id}"]`).addEventListener('click', increaseQuantity);
+	            document.querySelector(`.remove-item[data-id="${item.id}"]`).addEventListener('click', removeItem);
+	            document.querySelector(`.item-qty[data-id="${item.id}"]`).addEventListener('change', handleManualQuantityChange);
+	        }
+	        
+	        // Handle manual quantity input
+	        function handleManualQuantityChange(e) {
+	            const materialId = this.getAttribute('data-id');
+	            const newQuantity = parseInt(this.value);
+	            
+	            if (isNaN(newQuantity) || newQuantity < 1) {
+	                this.value = 1;
+	                return;
+	            }
+	            
+	            const item = orderItems.find(item => item.id === materialId);
+	            if (item) {
+	                item.quantity = newQuantity;
+	                updateOrderItem(item);
+	                updateOrderSummary();
+	            }
+	        }
+	        
+	        // Update existing order item in DOM
+	        function updateOrderItem(item) {
+	            const qtyInput = document.querySelector(`.item-qty[data-id="${item.id}"]`);
+	            const itemTotal = document.getElementById(`item-total-${item.id}`);
+	            
+	            qtyInput.value = item.quantity;
+	            itemTotal.textContent = `₹${(item.price * item.quantity).toFixed(2)}`;
+	        }
+	        
+	        // Quantity adjustment functions
+	        function increaseQuantity(e) {
+	            const materialId = this.getAttribute('data-id');
+	            const item = orderItems.find(item => item.id === materialId);
+	            item.quantity += 1;
+	            updateOrderItem(item);
+	            updateOrderSummary();
+	        }
+	        
+	        function decreaseQuantity(e) {
+	            const materialId = this.getAttribute('data-id');
+	            const item = orderItems.find(item => item.id === materialId);
+	            
+	            if (item.quantity > 1) {
+	                item.quantity -= 1;
+	                updateOrderItem(item);
+	            } else {
+	                removeItem.call(this);
+	            }
+	            updateOrderSummary();
+	        }
+	        
+	        function removeItem(e) {
+	            const materialId = this.getAttribute('data-id');
+	            const itemIndex = orderItems.findIndex(item => item.id === materialId);
+	            
+	            if (itemIndex !== -1) {
+	                orderItems.splice(itemIndex, 1);
+	                document.getElementById(`item-${materialId}`).remove();
+	                updateOrderSummary();
+	            }
+	        }
+	        
+	        // Update order summary calculations
+	        function updateOrderSummary() {
+	            const subtotal = orderItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+	            const tax = subtotal * 0.05;
+	            const total = subtotal + tax;
+	            
+	            document.getElementById('subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+	            document.getElementById('tax').textContent = `₹${tax.toFixed(2)}`;
+	            document.getElementById('total').textContent = `₹${total.toFixed(2)}`;
+	        }
+	        
+	        // Place order button handler
+	        document.getElementById('placeOrderBtn').addEventListener('click', async function() {
+	            const btn = this;
+
+	            if (orderItems.length === 0) {
+	                showAlert('Please add at least one item to the order', 'danger');
+	                return;
+	            }
+
+	            const vendorId = document.getElementById('vendorSelect').value;
+	            const deliveryDate = document.getElementById('deliveryDate').value;
+
+	            if (!vendorId) {
+	                showAlert('Please select a vendor', 'danger');
+	                return;
+	            }
+
+	            if (!deliveryDate) {
+	                showAlert('Please select a delivery date', 'danger');
+	                return;
+	            }
+
+	            // Prepare order data
+	            const orderData = {
+	                vendorId: vendorId,
+	                deliveryDate: deliveryDate,
+	                items: orderItems.map(item => ({
+	                    materialId: item.id,
+	                    quantity: item.quantity,
+	                    unitPrice: item.price,
+	                    totalPrice: (item.price * item.quantity)
+	                })),
+	                subtotal: parseFloat(document.getElementById('subtotal').textContent.replace('₹', '')),
+	                tax: parseFloat(document.getElementById('tax').textContent.replace('₹', '')),
+	                total: parseFloat(document.getElementById('total').textContent.replace('₹', ''))
+	            };
+
+	            try {
+	                // Show loading state
+	                btn.disabled = true;
+	                btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+
+	                // Send to backend
+	                const response = await fetch('/manager/place-order', {
+	                    method: 'POST',
+	                    headers: {
+	                        'Content-Type': 'application/json'
+	                    },
+	                    body: JSON.stringify(orderData)
+	                });
+
+	                if (!response.ok) {
+	                    throw new Error('Failed to place order');
+	                }
+
+	                const result = await response.json();
+
+	                showAlert('Order placed successfully!', 'success');
+
+	                // Reset the form
+	                orderItems.length = 0;
+	                document.querySelectorAll('#orderItemsContainer .order-item').forEach(el => el.remove());
+	                updateOrderSummary();
+	                document.getElementById('vendorSelect').value = '';
+	                document.getElementById('deliveryDate').value = '';
+
+	                console.log('✅ Order created:', result);
+
+	            } catch (error) {
+	                console.error('❌ Error placing order:', error);
+	                showAlert('Failed to place order. Please try again.', 'danger');
+	            } finally {
+	                btn.disabled = false;
+	                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Place Order';
+	            }
+	        });
+	    });
+
+	    // Vendor Orders Dropdown
+	    document.addEventListener("DOMContentLoaded", function () {
+	        const vendorDropdown = document.getElementById("vendorDropdown");
+	        const orderDropdown = document.getElementById("orderDropdown");
+
+	        vendorDropdown.addEventListener("change", function () {
+	            const vendorId = this.value;
+
+	            orderDropdown.innerHTML = '<option value="">Select Order</option>';
+
+	            if (vendorId) {
+	                fetch(`/manager/get-orders-by-vendor/${vendorId}`)
+	                    .then(response => response.json())
+	                    .then(data => {
+	                        console.log("Orders:", data);
+
+	                        data.forEach(order => {
+	                            const option = document.createElement("option");
+	                            let label = `Order ${order.id} - [`;
+
+	                            order.items.forEach((item, index) => {
+	                                label += `${item.materialName} (${item.quantity})`;
+	                                if (index !== order.items.length - 1) {
+	                                    label += ', ';
+	                                }
+	                            });
+
+	                            label += ']';
+	                            option.value = order.id;
+	                            option.text = label;
+	                            orderDropdown.appendChild(option);
+	                        });
+	                    })
+	                    .catch(error => {
+	                        console.error("Error fetching orders:", error);
+	                    });
+	            }
+	        });
+	    });
+	    
+	    // Request Verification Functions
+	    async function verifyRequest(passId) {
+	      try {
+	        const response = await fetch(`/manager/verify-request?passId=${passId}`, {
+	          method: "POST",
+	        });
+
+	        if (!response.ok) {
+	          throw new Error('Verification unsuccessful');
+	        }
+
+	        const result = await response.json();
+	        showAlert(result.message, "message");
+	        
+	        // Remove the row from the table after verification
+	        const row = document.querySelector(`button[onclick="verifyRequest(${passId})"]`)?.closest("tr");
+	        if (row) row.remove();
+	        
+	      } catch (error) {
+	        console.error(error.message);
+	        showAlert("Error: " + error.message, "danger");
+	      }
+	    }
+	    
+	    async function cancelRequest(passId) {
+	      try {
+	        const response = await fetch(`/manager/cancel-request?passId=${passId}`, {
+	          method: "POST",
+	        });
+
+	        if (!response.ok) {
+	          throw new Error("Cancellation unsuccessful");
+	        }
+
+	        const result = await response.json();
+	        showAlert(result.message, "message");
+
+	        // Remove the row from the table after cancellation
+	        const row = document.querySelector(`button[onclick="cancelRequest(${passId})"]`)?.closest("tr");
+	        if (row) row.remove();
+
+	      } catch (error) {
+	        console.error(error.message);
+	        showAlert("Error: " + error.message, "danger");
+	      }
+	    }
+
+	    // Password Change Form
+	    document.getElementById("passwordForm").addEventListener("submit", function(event) {
+	        event.preventDefault();
+
+	        const form = event.target;
+	        const oldPassword = form.currentPassword.value;
+	        const newPassword = form.newPassword.value;
+	        const confirmPassword = form.confirmPassword.value;
+
+	        const confirmField = document.getElementById("confirmPassword");
+
+	        if (newPassword !== confirmPassword) {
+	            confirmField.classList.add("is-invalid");
+	            return;
+	        } else {
+	            confirmField.classList.remove("is-invalid");
+	        }
+
+	        fetch('/manager/change-password', {
+	            method: 'POST',
+	            headers: {
+	                'Content-Type': 'application/x-www-form-urlencoded'
+	            },
+	            body: new URLSearchParams({
+	                currentPassword: oldPassword,
+	                newPassword: newPassword
+	            })
+	        })
+	        .then(response => {
+	            if (response.ok) {
+	                window.location.href = "/manager/login";
+	            } else {
+	                return response.json().then(data => {
+	                    alert(data.error || "Something went wrong");
+	                });
+	            }
+	        })
+	        .catch(error => {
+	            console.error('Error:', error);
+	            alert("Network error");
+	        });
+	    });
+
+	    // Helper function to show alerts
+	    function showAlert(message, type) {
+	        // Remove any existing alerts first
+	        const existingAlert = document.querySelector('.custom-alert');
+	        if(existingAlert) existingAlert.remove();
+	        
+	        const alertDiv = document.createElement('div');
+	        alertDiv.className = `alert alert-${type} custom-alert position-fixed`;
+	        alertDiv.style.top = '20px';
+	        alertDiv.style.right = '20px';
+	        alertDiv.style.zIndex = '1000';
+	        alertDiv.innerHTML = `
+	            ${message}
+	            <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+	        `;
+	        
+	        document.body.appendChild(alertDiv);
+	        
+	        // Auto-dismiss after 3 seconds
+	        setTimeout(() => {
+	            alertDiv.remove();
+	        }, 3000);
+	    }
+	</script>
+</body>
+</html>

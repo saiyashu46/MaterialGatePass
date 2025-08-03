@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" 
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" 
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #0ea5e9;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            color: #111827;
+            min-height: 100vh;
+            margin: 0;
+        }
+        
+        /* Header Styles */
+        .app-header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            height: 70px;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        /* Main Content */
+        .dashboard-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-tile {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-tile:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+        
+        .stat-tile.primary::before {
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+        
+        .stat-tile.success::before {
+            background: linear-gradient(to bottom, var(--success), #34d399);
+        }
+        
+        .stat-tile.warning::before {
+            background: linear-gradient(to bottom, var(--warning), #fbbf24);
+        }
+        
+        .stat-tile.danger::before {
+            background: linear-gradient(to bottom, var(--danger), #f87171);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .stat-tile.primary .stat-icon {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+        
+        .stat-tile.success .stat-icon {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .stat-tile.warning .stat-icon {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .stat-tile.danger .stat-icon {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            color: var(--dark);
+        }
+        
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-link {
+            display: inline-flex;
+            align-items: center;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-link:hover {
+            color: var(--secondary);
+            transform: translateX(3px);
+        }
+        
+        .stat-link i {
+            margin-left: 5px;
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-link:hover i {
+            transform: translateX(3px);
+        }
+        
+        /* Recent Activities Table */
+        .recent-activities {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        
+        .recent-activities .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 1.25rem 1.5rem;
+        }
+        
+        .recent-activities .card-header h5 {
+            margin: 0;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .recent-activities .table {
+            margin-bottom: 0;
+        }
+        
+        .recent-activities .table th {
+            border-top: none;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+            color: var(--dark);
+            padding: 1rem 1.5rem;
+            background-color: #f8f9fa;
+        }
+        
+        .recent-activities .table td {
+            padding: 1rem 1.5rem;
+            vertical-align: middle;
+        }
+        
+        .recent-activities .table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .recent-activities .table tr:hover {
+            background-color: rgba(99, 102, 241, 0.03);
+        }
+        
+        .badge {
+            font-weight: 500;
+            padding: 0.35em 0.65em;
+            font-size: 0.85em;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1.5rem;
+            }
+            
+            .app-header {
+                padding: 0 1.5rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+		
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+    <div class="brand">
+        <i class="bi bi-speedometer2"></i>
+        <span>Admin Portal</span>
+    </div>
+    
+    <div class="user-menu">
+        <div class="user-avatar">AD</div>
+        <a href="/admin/logout" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </div>
+</header>
+
+<!-- Dashboard Content -->
+<div class="dashboard-container">
+    <h1 class="section-title">Dashboard Overview</h1>
+    
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-tile primary">
+            <div class="stat-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            
+            <div class="stat-value">Total Users</div>
+            <a href="/admin/users" class="stat-link">
+                View details <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="stat-tile success">
+            <div class="stat-icon">
+                <i class="bi bi-boxes"></i>
+            </div>
+            
+            <div class="stat-value">Materials</div>
+            <a href="/admin/materials" class="stat-link">
+                Manage <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="stat-tile warning">
+            <div class="stat-icon">
+                <i class="bi bi-file-earmark-check"></i>
+            </div>
+            
+            <div class="stat-value">Gate Passes</div>
+            <a href="/admin/gatepasses" class="stat-link">
+                View all <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="stat-tile danger">
+            <div class="stat-icon">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div class="stat-value">Reports</div>
+            <div class="stat-label">Generate insights</div>
+            <a href="/admin/reports" class="stat-link">
+                Create <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Recent Gate Pass Activities -->
+    <h2 class="section-title">Recent Gate Pass Activities</h2>
+    <div class="recent-activities card">
+        <div class="card-header">
+            <h5 class="mb-0">Recent Activities</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Vendor/Visitor</th>
+                            <th>Material</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="rgp : ${passes}">
+                            <td th:text="${#temporals.format(rgp.visitDate,'dd/MM/yyyy')}">GP-2023-0567</td>
+                            <td>
+                                <span class="badge bg-primary" th:if="${rgp.person.name() == 'VENDOR'}">Vendor</span>
+                                <span class="badge bg-info text-dark" th:if="${rgp.person.name() == 'VISITOR'}">Visitor</span>
+                                <span class="badge bg-secondary" th:if="${rgp.person.name() == 'CUSTOMER'}">Customer</span>
+                            </td>
+                            <td>
+                                <span th:if="${rgp.person.name() == 'VENDOR'}" th:text="${rgp.vendor.companyName}"></span>
+                                <span th:unless="${rgp.person.name() == 'VENDOR'}" th:text="${rgp.name}"></span>
+                            </td>
+                            <td>
+                                <th:block th:if="${rgp.person.name() == 'VISITOR'}">--- Not Applicable ---</th:block>
+                                <th:block th:unless="${rgp.person.name() == 'VISITOR'}">
+                                    <ul style="list-style-type: none; padding-left: 0; margin-bottom: 0;">
+                                        <li th:each="product : ${rgp.order.products}" 
+                                            th:text="${product.material.name +' ('+product.quantity +' '+product.material.unit+  ')'}">
+                                        </li>
+                                    </ul>
+                                </th:block>
+                            </td>
+                            <td>
+                                <span class="badge bg-warning text-dark" th:text="${rgp.status}">Pending</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Make entire stat tiles clickable
+    document.querySelectorAll('.stat-tile').forEach(tile => {
+        tile.addEventListener('click', function(e) {
+            if (e.target.tagName !== 'A') {
+                const link = this.querySelector('a');
+                if (link) {
+                    window.location.href = link.href;
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>
